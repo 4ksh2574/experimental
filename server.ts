@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
 import { createServer as createViteServer } from 'vite';
+import { DEFAULT_SHOWCASE } from './src/data/defaultShowcase.ts';
 import type {
   AuthSession,
   PaletteId,
@@ -43,149 +44,7 @@ const SESSION_SECRET =
     : crypto.randomBytes(32).toString('hex');
 
 const DEFAULT_STORE: PersistedStore = {
-  profile: {
-    name: 'Aksh',
-    tagline: 'Product designer & creative engineer crafting calm, expressive software.',
-    location: 'India',
-    bio: 'I design and build tactile web applications, expressive design systems, and playful everyday tools rooted in clarity and human craft.',
-    aboutHeading: 'Quiet craft, responsive systems, and software that feels physical.',
-    aboutBody:
-      'Over the past few years I have focused on bridging visual design and front-end engineering—exploring adaptive tonal color systems, spring-driven motion, and fast local-first interfaces that stay effortless across every screen size.',
-    availability: 'Open to select collaborations',
-    avatarUrl: '/src/assets/images/avatar_aksh_1798171740442.jpg',
-    email: 'hello@aksh.studio',
-    defaultPalette: 'sage',
-  },
-  socialLinks: [
-    {
-      id: 'social-github',
-      label: 'GitHub',
-      platform: 'github',
-      url: 'https://github.com',
-    },
-    {
-      id: 'social-linkedin',
-      label: 'LinkedIn',
-      platform: 'linkedin',
-      url: 'https://linkedin.com',
-    },
-    {
-      id: 'social-x',
-      label: 'X',
-      platform: 'x',
-      url: 'https://x.com',
-    },
-    {
-      id: 'social-dribbble',
-      label: 'Dribbble',
-      platform: 'dribbble',
-      url: 'https://dribbble.com',
-    },
-    {
-      id: 'social-email',
-      label: 'Email',
-      platform: 'mail',
-      url: 'mailto:hello@aksh.studio',
-    },
-  ],
-  projects: [
-    {
-      id: 'proj-pulse-notes',
-      title: 'Pulse Notes',
-      summary: 'A calm spatial notebook with adaptive tonal cards and effortless keyboard flow.',
-      description:
-        'Pulse Notes brings together sticky thought clusters, daily task checklists, and lightweight calendar pacing inside a serene tactile grid. Built with spring-based drag reordering, automatic light and dark palettes, and instant full-text filtering so ideas never get buried in nested folders.',
-      category: 'Web Apps',
-      tags: ['React', 'TypeScript', 'Motion'],
-      year: '2026',
-      liveUrl: 'https://example.com/pulse-notes',
-      githubUrl: 'https://github.com/aksh/pulse-notes',
-      imageUrl: '/src/assets/images/project_pulse_notes_1798171740677.jpg',
-      accentTone: 'primary',
-      featured: true,
-      sortOrder: 0,
-    },
-    {
-      id: 'proj-chroma-tokens',
-      title: 'Chroma Tokens',
-      summary: 'Harmonious Material You palette generator and accessible token exporter.',
-      description:
-        'Chroma Tokens transforms a single seed hue into calibrated light and dark tonal ramps with automatic contrast verification. Designers can preview surface elevations side by side, tune warmth, and copy production-ready CSS custom properties or Tailwind v4 theme variables in one click.',
-      category: 'Design',
-      tags: ['Design System', 'Color Science', 'CSS'],
-      year: '2026',
-      liveUrl: 'https://example.com/chroma-tokens',
-      githubUrl: 'https://github.com/aksh/chroma-tokens',
-      imageUrl: '/src/assets/images/project_chroma_tokens_1798171741608.jpg',
-      accentTone: 'secondary',
-      featured: true,
-      sortOrder: 1,
-    },
-    {
-      id: 'proj-transit-flow',
-      title: 'Transit Flow',
-      summary: 'Minimalist urban route companion with clean topographic clarity.',
-      description:
-        'Designed to reduce commute friction, Transit Flow strips noisy map clutter down to crisp rounded corridors, live departure rhythms, and glanceable transfer cards. Built for effortless one-handed thumb navigation with smooth sheet transitions and high-legibility typography.',
-      category: 'Web Apps',
-      tags: ['PWA', 'Maps UI', 'Interaction'],
-      year: '2025',
-      liveUrl: 'https://example.com/transit-flow',
-      githubUrl: 'https://github.com/aksh/transit-flow',
-      imageUrl: '/src/assets/images/project_transit_flow_1798171739873.jpg',
-      accentTone: 'tertiary',
-      featured: false,
-      sortOrder: 2,
-    },
-    {
-      id: 'proj-sound-deck',
-      title: 'Sound Deck',
-      summary: 'Browser-based tactile synthesizer inspired by pocket hardware instruments.',
-      description:
-        'Sound Deck explores how physical rotary dials, muted anodized surfaces, and crisp micro-feedback translate to the web. Powered by the Web Audio API, it includes a four-voice polyphonic engine, gentle tape saturation, and tactile step sequencing tuned for late-night sketching.',
-      category: 'Projects',
-      tags: ['Web Audio', 'Hardware Study', 'Canvas'],
-      year: '2025',
-      liveUrl: 'https://example.com/sound-deck',
-      githubUrl: 'https://github.com/aksh/sound-deck',
-      imageUrl: '/src/assets/images/project_sound_deck_1798171740888.jpg',
-      accentTone: 'primary',
-      featured: false,
-      sortOrder: 3,
-    },
-    {
-      id: 'proj-field-atlas',
-      title: 'Field Atlas',
-      summary: 'A curated architectural photography monograph and location journal.',
-      description:
-        'Field Atlas pairs full-bleed photographic essays with quiet typographic metadata—focal length, overcast light notes, and coordinate sketches. Designed as a slow-reading gallery experience with zero clutter, smooth lightbox inspection, and instant tag filtering.',
-      category: 'Design',
-      tags: ['Editorial', 'Photography', 'UI'],
-      year: '2025',
-      liveUrl: 'https://example.com/field-atlas',
-      githubUrl: 'https://github.com/aksh/field-atlas',
-      imageUrl: '/src/assets/images/project_field_atlas_1798171743417.jpg',
-      accentTone: 'secondary',
-      featured: false,
-      sortOrder: 4,
-    },
-    {
-      id: 'proj-cadence-kit',
-      title: 'Cadence Motion Kit',
-      summary: 'Lightweight spring presets and ripple primitives for React interfaces.',
-      description:
-        'A compact open-source toolkit of accessible ink-ripple feedback hooks, layout shift springs, and sheet choreography tuned for sub-200ms everyday responsiveness while honoring reduced-motion preferences automatically.',
-      category: 'Projects',
-      tags: ['Open Source', 'Framer Motion', 'A11y'],
-      year: '2024',
-      liveUrl: 'https://example.com/cadence-kit',
-      githubUrl: 'https://github.com/aksh/cadence-kit',
-      imageUrl: '',
-      accentTone: 'tertiary',
-      featured: false,
-      sortOrder: 5,
-    },
-  ],
+  ...DEFAULT_SHOWCASE,
   updatedAt: new Date().toISOString(),
   adminAuth: null,
 };

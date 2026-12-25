@@ -4,10 +4,14 @@ import {
   DndContext,
   KeyboardSensor,
   PointerSensor,
+  TouchSensor,
   useSensor,
   useSensors,
 } from '@dnd-kit/core';
 import type { DragEndEvent } from '@dnd-kit/core';
+import { Capacitor } from '@capacitor/core';
+import { SplashScreen } from '@capacitor/splash-screen';
+import { StatusBar, Style } from '@capacitor/status-bar';
 import {
   arrayMove,
   rectSortingStrategy,
@@ -173,7 +177,7 @@ export default function App() {
     return () => media.removeEventListener('change', listener);
   }, [themeMode]);
 
-  // Apply Material You dynamic seed palette
+  // Apply Material You dynamic seed palette & sync native Android status bar
   useEffect(() => {
     document.documentElement.setAttribute('data-palette', palette);
     try {
@@ -181,11 +185,30 @@ export default function App() {
     } catch {
       // ignore
     }
-  }, [palette]);
+    if (Capacitor.isNativePlatform()) {
+      const surfaceByPalette: Record<PaletteId, { light: string; dark: string }> = {
+        sage: { light: '#f7f9f5', dark: '#101411' },
+        ocean: { light: '#f5f8fa', dark: '#0f1417' },
+        sand: { light: '#faf7f2', dark: '#15120f' },
+        plum: { light: '#f9f6f8', dark: '#141013' },
+      };
+      const bg = isDark ? surfaceByPalette[palette].dark : surfaceByPalette[palette].light;
+      void StatusBar.setStyle({ style: isDark ? Style.Dark : Style.Light }).catch(() => {});
+      void StatusBar.setBackgroundColor({ color: bg }).catch(() => {});
+    }
+  }, [palette, isDark]);
 
-  // Sensors for 2D grid drag-and-drop sorting
+  // Dismiss native splash screen once initial data is ready
+  useEffect(() => {
+    if (!loading && Capacitor.isNativePlatform()) {
+      void SplashScreen.hide({ fadeOutDuration: 220 }).catch(() => {});
+    }
+  }, [loading]);
+
+  // Sensors for 2D grid drag-and-drop sorting (pointer, touch, and keyboard)
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 160, tolerance: 8 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
