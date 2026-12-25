@@ -14404,7 +14404,7 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 };
 var __vitePreloadThunk = (factory, deps, importerUrl) => __vitePreload(factory, deps, importerUrl).then((thunk) => thunk?.());
 // node_modules/@capacitor/splash-screen/dist/esm/index.js
-var SplashScreen = registerPlugin("SplashScreen", { web: () => __vitePreloadThunk(() => import("./web-BrB-9Ad_.js").then((m) => () => new m.SplashScreenWeb()), []) });
+var SplashScreen = registerPlugin("SplashScreen", { web: () => __vitePreloadThunk(() => import("./web-CaYAswBA.js").then((m) => () => new m.SplashScreenWeb()), []) });
 // node_modules/@capacitor/status-bar/dist/esm/definitions.js
 var Style;
 (function(Style) {
@@ -28334,7 +28334,7 @@ var X = createLucideIcon("x", [["path", {
 	d: "m6 6 12 12",
 	key: "d8bk6v"
 }]]);
-// src/data/defaultShowcase.ts
+// src/lib/defaultShowcase.ts
 var DEFAULT_SHOWCASE = {
 	profile: {
 		name: "Aksh",
@@ -28705,12 +28705,12 @@ var localApi = {
 	}
 };
 // src/lib/api.ts
-var API_BASE = "";
+var API_BASE = "VITE_API_BASE_URL".replace(/\/+$/, "") || "";
 var JSON_HEADERS = {
 	"Content-Type": "application/json",
 	"X-Requested-With": "aksh-studio"
 };
-var useLocalMode = Capacitor.isNativePlatform() && true;
+var useLocalMode = Capacitor.isNativePlatform() && !API_BASE;
 function apiUrl(path) {
 	return `${API_BASE}${path}`;
 }
@@ -28725,7 +28725,7 @@ async function withServerOrLocal(remoteCall, fallbackCall) {
 	try {
 		return await remoteCall();
 	} catch (err) {
-		if (err instanceof TypeError || err instanceof Error && err.message === "__NON_JSON_RESPONSE__") {
+		if ((err instanceof TypeError || err instanceof Error && err.message === "__NON_JSON_RESPONSE__") && !API_BASE) {
 			useLocalMode = true;
 			return fallbackCall();
 		}

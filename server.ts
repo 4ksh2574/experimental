@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
 import { createServer as createViteServer } from 'vite';
-import { DEFAULT_SHOWCASE } from './src/data/defaultShowcase.ts';
+import { DEFAULT_SHOWCASE } from './src/lib/defaultShowcase.ts';
 import type {
   AuthSession,
   PaletteId,

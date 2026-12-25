@@ -65,46 +65,78 @@ jobs:
             mkdir -p "$SDK_DIR"
           fi
           if [ ! -w "$SDK_DIR" ] && command -v sudo >/dev/null 2>&1; then
-            sudo chown -R "$(id -u):$(id -g)" "$SDK_DIR"
+            sudo chown -R "$(id -u):$(id -g)" "$SDK_DIR" || true
+          fi
+          if [ ! -w "$SDK_DIR" ]; then
+            SDK_DIR="$HOME/android-sdk"
+            mkdir -p "$SDK_DIR"
           fi
 
-          SDKMANAGER=""
-          for candidate in \
-            "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" \
-            "$SDK_DIR/cmdline-tools/bin/sdkmanager" \
-            "$SDK_DIR/tools/bin/sdkmanager"
-          do
-            if [ -x "$candidate" ]; then
-              SDKMANAGER="$candidate"
-              break
+          # Pre-accept Android SDK licenses so Gradle and sdkmanager never block or fail on prompts
+          mkdir -p "$SDK_DIR/licenses"
+          printf '\n24333f8a63b6825ea9c5514f83c2829b004d1fee\nd56f5187479451eabf01fb78af6dfcb131a6481e\n' > "$SDK_DIR/licenses/android-sdk-license"
+          printf '\n84831b9409646a918e30573bab4c9c91346d8abd\n' > "$SDK_DIR/licenses/android-sdk-preview-license"
+
+          find_build_tools() {
+            for d in $(ls -d "$SDK_DIR"/build-tools/* 2>/dev/null | sort -Vr); do
+              if [ -x "$d/zipalign" ] && [ -x "$d/apksigner" ]; then
+                echo "$d"
+                return 0
+              fi
+            done
+            return 1
+          }
+
+          if [ ! -d "$SDK_DIR/platforms/android-36" ] || ! find_build_tools >/dev/null; then
+            SDKMANAGER=""
+            for candidate in \
+              "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" \
+              "$SDK_DIR/cmdline-tools/bin/sdkmanager"
+            do
+              if [ -x "$candidate" ]; then
+                SDKMANAGER="$candidate"
+                break
+              fi
+            done
+
+            if [ -z "$SDKMANAGER" ]; then
+              FOUND_SM="$(find "$SDK_DIR/cmdline-tools" -maxdepth 3 -name sdkmanager -type f 2>/dev/null | head -n 1 || true)"
+              if [ -n "$FOUND_SM" ]; then
+                chmod +x "$FOUND_SM" || true
+                SDKMANAGER="$FOUND_SM"
+              fi
             fi
-          done
 
-          if [ -z "$SDKMANAGER" ]; then
-            FOUND_SM="$(find "$SDK_DIR/cmdline-tools" -maxdepth 3 -name sdkmanager -type f 2>/dev/null | head -n 1 || true)"
-            if [ -n "$FOUND_SM" ]; then
-              chmod +x "$FOUND_SM"
-              SDKMANAGER="$FOUND_SM"
+            install_fresh_cmdline() {
+              mkdir -p "$SDK_DIR/cmdline-tools"
+              curl -fsSL "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" -o "${RUNNER_TEMP}/cmdline-tools.zip"
+              unzip -q -o "${RUNNER_TEMP}/cmdline-tools.zip" -d "${RUNNER_TEMP}/cmdline-extract"
+              rm -rf "$SDK_DIR/cmdline-tools/latest"
+              mv "${RUNNER_TEMP}/cmdline-extract/cmdline-tools" "$SDK_DIR/cmdline-tools/latest"
+              rm -rf "${RUNNER_TEMP}/cmdline-tools.zip" "${RUNNER_TEMP}/cmdline-extract"
+              SDKMANAGER="$SDK_DIR/cmdline-tools/latest/bin/sdkmanager"
+              chmod +x "$SDKMANAGER"
+            }
+
+            if [ -z "$SDKMANAGER" ]; then
+              install_fresh_cmdline
+            fi
+
+            if ! "$SDKMANAGER" --sdk_root="$SDK_DIR" "platform-tools" "platforms;android-36" "build-tools;36.0.0" </dev/null; then
+              install_fresh_cmdline
+              "$SDKMANAGER" --sdk_root="$SDK_DIR" "platform-tools" "platforms;android-36" "build-tools;36.0.0" </dev/null || \
+                "$SDKMANAGER" --sdk_root="$SDK_DIR" "platform-tools" "platforms;android-36" "build-tools;35.0.0" </dev/null
             fi
           fi
 
-          if [ -z "$SDKMANAGER" ]; then
-            mkdir -p "$SDK_DIR/cmdline-tools"
-            curl -fsSL "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" -o "${RUNNER_TEMP}/cmdline-tools.zip"
-            unzip -q -o "${RUNNER_TEMP}/cmdline-tools.zip" -d "${RUNNER_TEMP}/cmdline-extract"
-            rm -rf "$SDK_DIR/cmdline-tools/latest"
-            mv "${RUNNER_TEMP}/cmdline-extract/cmdline-tools" "$SDK_DIR/cmdline-tools/latest"
-            rm -rf "${RUNNER_TEMP}/cmdline-tools.zip" "${RUNNER_TEMP}/cmdline-extract"
-            SDKMANAGER="$SDK_DIR/cmdline-tools/latest/bin/sdkmanager"
-          fi
+          BUILD_TOOLS_DIR="$(find_build_tools)"
+          echo "Using Android SDK at: ${SDK_DIR}"
+          echo "Using Build Tools at: ${BUILD_TOOLS_DIR}"
 
           echo "ANDROID_HOME=${SDK_DIR}" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=${SDK_DIR}" >> "$GITHUB_ENV"
           echo "${SDK_DIR}/platform-tools" >> "$GITHUB_PATH"
-          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
-
-          yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses >/dev/null 2>&1 || true
-          "$SDKMANAGER" --sdk_root="$SDK_DIR" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+          echo "${BUILD_TOOLS_DIR}" >> "$GITHUB_PATH"
 
       - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@v4
@@ -162,7 +194,18 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          BUILD_TOOLS_DIR="$(ls -d "${ANDROID_HOME}"/build-tools/* | sort -V | tail -n 1)"
+          BUILD_TOOLS_DIR=""
+          for d in $(ls -d "${ANDROID_HOME}"/build-tools/* 2>/dev/null | sort -Vr); do
+            if [ -x "$d/zipalign" ] && [ -x "$d/apksigner" ]; then
+              BUILD_TOOLS_DIR="$d"
+              break
+            fi
+          done
+          if [ -z "$BUILD_TOOLS_DIR" ]; then
+            echo "Could not find zipalign and apksigner in ${ANDROID_HOME}/build-tools" >&2
+            exit 1
+          fi
+
           ZIPALIGN="${BUILD_TOOLS_DIR}/zipalign"
           APKSIGNER="${BUILD_TOOLS_DIR}/apksigner"
 
@@ -231,6 +274,10 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK_FILE" --clobber
             gh release edit "$TAG" --title "Aksh ${TAG}" --notes "$NOTES" --draft=false
+          elif git rev-parse "refs/tags/${TAG}" >/dev/null 2>&1; then
+            gh release create "$TAG" "$APK_FILE" \
+              --title "Aksh ${TAG}" \
+              --notes "$NOTES"
           else
             gh release create "$TAG" "$APK_FILE" \
               --title "Aksh ${TAG}" \

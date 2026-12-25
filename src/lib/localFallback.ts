@@ -1,4 +1,4 @@
-import { DEFAULT_SHOWCASE } from '../data/defaultShowcase';
+import { DEFAULT_SHOWCASE } from './defaultShowcase';
 import type {
   AuthSession,
   ProfileData,
