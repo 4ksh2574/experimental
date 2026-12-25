@@ -1,0 +1,306 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* =========================================================
+   Material You (Material Design 3) Dynamic Tonal Palettes
+   Default Seed: Botanical Sage
+   ========================================================= */
+:root,
+:root[data-palette="sage"] {
+  --md-surface: #f7f9f5;
+  --md-surface-dim: #e1e5dd;
+  --md-surface-container-lowest: #ffffff;
+  --md-surface-container-low: #f0f3ec;
+  --md-surface-container: #e9eee5;
+  --md-surface-container-high: #e2e7dd;
+  --md-surface-container-highest: #dae0d4;
+  --md-on-surface: #181d18;
+  --md-on-surface-variant: #424940;
+  --md-outline: #717a6f;
+  --md-outline-variant: #c2cabd;
+
+  --md-primary: #256444;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #c5eed5;
+  --md-on-primary-container: #0c3923;
+
+  --md-secondary: #4c6352;
+  --md-on-secondary: #ffffff;
+  --md-secondary-container: #d3e7d7;
+  --md-on-secondary-container: #1b2f21;
+
+  --md-tertiary: #306273;
+  --md-on-tertiary: #ffffff;
+  --md-tertiary-container: #cde9f6;
+  --md-on-tertiary-container: #0f3644;
+
+  --md-error: #b3261e;
+  --md-on-error: #ffffff;
+  --md-error-container: #f9dedc;
+  --md-on-error-container: #410e0b;
+
+  --md-scrim: rgba(24, 29, 24, 0.42);
+  --md-shadow-soft: 0 8px 24px -12px rgba(24, 29, 24, 0.12), 0 2px 6px -2px rgba(24, 29, 24, 0.06);
+  --md-shadow-float: 0 18px 40px -16px rgba(24, 29, 24, 0.22), 0 4px 12px -4px rgba(24, 29, 24, 0.08);
+  --md-swatch: #256444;
+}
+
+.dark,
+.dark[data-palette="sage"] {
+  --md-surface: #101411;
+  --md-surface-dim: #0c100d;
+  --md-surface-container-lowest: #0b0e0b;
+  --md-surface-container-low: #171c18;
+  --md-surface-container: #1c221d;
+  --md-surface-container-high: #262d27;
+  --md-surface-container-highest: #303831;
+  --md-on-surface: #e4e9e2;
+  --md-on-surface-variant: #c2cabf;
+  --md-outline: #8c9589;
+  --md-outline-variant: #414940;
+
+  --md-primary: #99d6b4;
+  --md-on-primary: #063820;
+  --md-primary-container: #144e32;
+  --md-on-primary-container: #ccf4dc;
+
+  --md-secondary: #b6cbb9;
+  --md-on-secondary: #223526;
+  --md-secondary-container: #354a3a;
+  --md-on-secondary-container: #d8ebdb;
+
+  --md-tertiary: #a5cddf;
+  --md-on-tertiary: #0b3544;
+  --md-tertiary-container: #1f4c5e;
+  --md-on-tertiary-container: #d2ecf7;
+
+  --md-error: #f2b8b5;
+  --md-on-error: #601410;
+  --md-error-container: #8c1d18;
+  --md-on-error-container: #f9dedc;
+
+  --md-scrim: rgba(0, 0, 0, 0.62);
+  --md-shadow-soft: 0 10px 28px -12px rgba(0, 0, 0, 0.55);
+  --md-shadow-float: 0 22px 46px -14px rgba(0, 0, 0, 0.72);
+  --md-swatch: #99d6b4;
+}
+
+/* Ocean Palette */
+:root[data-palette="ocean"] {
+  --md-surface: #f5f8fa;
+  --md-surface-dim: #dee4e9;
+  --md-surface-container-lowest: #ffffff;
+  --md-surface-container-low: #edf2f6;
+  --md-surface-container: #e5ecf1;
+  --md-surface-container-high: #dde5ec;
+  --md-surface-container-highest: #d5dfe7;
+  --md-on-surface: #161c21;
+  --md-on-surface-variant: #404850;
+  --md-outline: #707982;
+  --md-outline-variant: #c0cad3;
+
+  --md-primary: #1a5c7e;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #c5e6f8;
+  --md-on-primary-container: #08344b;
+
+  --md-secondary-container: #d5e4ee;
+  --md-on-secondary-container: #192d3a;
+  --md-tertiary-container: #d4ebdf;
+  --md-on-tertiary-container: #103828;
+  --md-swatch: #1a5c7e;
+}
+
+.dark[data-palette="ocean"] {
+  --md-surface: #0f1417;
+  --md-surface-dim: #0b0f12;
+  --md-surface-container-lowest: #090d10;
+  --md-surface-container-low: #161c21;
+  --md-surface-container: #1b2228;
+  --md-surface-container-high: #252d34;
+  --md-surface-container-highest: #303941;
+  --md-on-surface: #e2e8ed;
+  --md-on-surface-variant: #bfcad2;
+  --md-outline: #89949e;
+  --md-outline-variant: #3e4851;
+
+  --md-primary: #94cdf0;
+  --md-on-primary: #06344c;
+  --md-primary-container: #134a67;
+  --md-on-primary-container: #cce9fa;
+
+  --md-secondary-container: #334653;
+  --md-on-secondary-container: #d7e7f2;
+  --md-tertiary-container: #224c3a;
+  --md-on-tertiary-container: #d4efe2;
+  --md-swatch: #94cdf0;
+}
+
+/* Sand Palette */
+:root[data-palette="sand"] {
+  --md-surface: #faf7f2;
+  --md-surface-dim: #e7e1d7;
+  --md-surface-container-lowest: #ffffff;
+  --md-surface-container-low: #f4efe6;
+  --md-surface-container: #ede7dc;
+  --md-surface-container-high: #e6dfd2;
+  --md-surface-container-highest: #dfd7c8;
+  --md-on-surface: #1f1b16;
+  --md-on-surface-variant: #4d453b;
+  --md-outline: #7d7367;
+  --md-outline-variant: #cfc5b8;
+
+  --md-primary: #7c5222;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #f7dfc1;
+  --md-on-primary-container: #452809;
+
+  --md-secondary-container: #ebe0cf;
+  --md-on-secondary-container: #33291b;
+  --md-tertiary-container: #d7e7d8;
+  --md-on-tertiary-container: #193722;
+  --md-swatch: #7c5222;
+}
+
+.dark[data-palette="sand"] {
+  --md-surface: #15120f;
+  --md-surface-dim: #100e0b;
+  --md-surface-container-lowest: #0e0c09;
+  --md-surface-container-low: #1d1914;
+  --md-surface-container: #231e19;
+  --md-surface-container-high: #2e2821;
+  --md-surface-container-highest: #39322a;
+  --md-on-surface: #ebe4db;
+  --md-on-surface-variant: #cfc5b8;
+  --md-outline: #988e80;
+  --md-outline-variant: #4c4338;
+
+  --md-primary: #e8be8c;
+  --md-on-primary: #452707;
+  --md-primary-container: #623e16;
+  --md-on-primary-container: #fce4c6;
+
+  --md-secondary-container: #473c2c;
+  --md-on-secondary-container: #efe3d2;
+  --md-tertiary-container: #2e4835;
+  --md-on-tertiary-container: #d6ebd9;
+  --md-swatch: #e8be8c;
+}
+
+/* Plum Palette */
+:root[data-palette="plum"] {
+  --md-surface: #f9f6f8;
+  --md-surface-dim: #e5dfe3;
+  --md-surface-container-lowest: #ffffff;
+  --md-surface-container-low: #f3edf1;
+  --md-surface-container: #ede5ea;
+  --md-surface-container-high: #e6dce2;
+  --md-surface-container-highest: #dfd3da;
+  --md-on-surface: #1e191d;
+  --md-on-surface-variant: #4b4248;
+  --md-outline: #7c7178;
+  --md-outline-variant: #ccc1c7;
+
+  --md-primary: #6b4363;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #f0d7ea;
+  --md-on-primary-container: #3a1d35;
+
+  --md-secondary-container: #e8dbe4;
+  --md-on-secondary-container: #31232d;
+  --md-tertiary-container: #d4e6eb;
+  --md-on-tertiary-container: #15343d;
+  --md-swatch: #6b4363;
+}
+
+.dark[data-palette="plum"] {
+  --md-surface: #141013;
+  --md-surface-dim: #0f0c0e;
+  --md-surface-container-lowest: #0d0a0c;
+  --md-surface-container-low: #1c171b;
+  --md-surface-container: #221c21;
+  --md-surface-container-high: #2d262c;
+  --md-surface-container-highest: #383037;
+  --md-on-surface: #eae2e8;
+  --md-on-surface-variant: #cec2ca;
+  --md-outline: #978b93;
+  --md-outline-variant: #4a4047;
+
+  --md-primary: #e0b7d6;
+  --md-on-primary: #3d1d38;
+  --md-primary-container: #54314d;
+  --md-on-primary-container: #f7dff1;
+
+  --md-secondary-container: #453742;
+  --md-on-secondary-container: #ecdfea;
+  --md-tertiary-container: #26454e;
+  --md-on-tertiary-container: #d2e9ef;
+  --md-swatch: #e0b7d6;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--md-surface);
+  color: var(--md-on-surface);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background-color: var(--md-surface);
+  color: var(--md-on-surface);
+  min-height: 100vh;
+  transition: background-color 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.balance {
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Tactile focus ring matching M3 */
+:focus-visible {
+  outline: 2px solid var(--md-primary);
+  outline-offset: 2px;
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--md-outline-variant);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--md-outline);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}

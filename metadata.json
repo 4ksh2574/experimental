@@ -1,0 +1,6 @@
+{
+  "name": "Aksh — Personal Showcase",
+  "description": "A Material You personal home app and public project showcase for Aksh with dynamic themes, smooth motion, persistent storage, and an admin portal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
